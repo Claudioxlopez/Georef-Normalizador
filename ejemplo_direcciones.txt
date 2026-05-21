@@ -1,0 +1,6 @@
+# Una direccion por linea. Lineas con # se ignoran.
+# Formato opcional: direccion|provincia|departamento
+
+Av. Santa Fe nro 260 2ndo C, entre Santa Rosa y Colón|cordoba|capital
+santa fe 3100
+corientes 4010|santa fe|General López

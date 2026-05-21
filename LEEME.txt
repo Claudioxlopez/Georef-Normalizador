@@ -1,0 +1,56 @@
+NORMALIZADOR DE DIRECCIONES - INSTRUCCIONES SIMPLES
+==================================================
+
+FUNCIONA EN WINDOWS Y MAC
+-------------------------
+  WINDOWS  -> doble clic en INICIAR.bat
+  MAC      -> clic derecho en INICIAR.command -> Abrir
+
+Ver MANUAL_INSTALACION.html o .txt para el manual completo.
+
+
+PASO 1 - PYTHON (solo la primera vez en cada PC)
+------------------------------------------------
+  https://www.python.org/downloads/
+
+  WINDOWS: marcar "Add python.exe to PATH" al instalar.
+  MAC: Terminal -> python3 --version
+
+
+PASO 2 - CADA VEZ QUE QUIERAS USARLO
+------------------------------------
+  WINDOWS: doble clic INICIAR.bat
+  MAC:     INICIAR.command (clic derecho -> Abrir la 1ra vez)
+
+  1. NO cerrar la ventana negra
+  2. Navegador: http://127.0.0.1:5000
+  3. Subir .txt -> Normalizar -> Descargar CSV
+  4. Abrir CSV en Excel
+  5. Cerrar ventana negra
+
+
+FORMATO DEL ARCHIVO .txt
+------------------------
+Una direccion por linea, por ejemplo:
+
+  Av. Santa Fe 260, Cordoba
+  san martin 500
+
+Podes usar el archivo "ejemplo_direcciones.txt" para probar.
+
+
+COMO COMPARTIRLO CON UN COMPAÑERO
+---------------------------------
+1. Comprimi la carpeta "georef-normalizador" en un ZIP (clic derecho > Comprimir)
+2. Enviale el ZIP por mail, Drive, etc.
+3. El debe descomprimir, hacer doble clic en INICIAR.command (mismos pasos que vos)
+
+Cada persona lo ejecuta en SU computadora. No hace falta internet especial,
+solo conexion a internet normal para consultar la API del gobierno.
+
+
+SI ALGO NO FUNCIONA
+-------------------
+- La ventana negra se cierra sola: puede faltar Python (ver Paso 1)
+- Error de red: revisa que tengas internet
+- Escribime que mensaje aparece en la ventana negra

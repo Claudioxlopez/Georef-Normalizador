@@ -1,0 +1,85 @@
+================================================================================
+  MANUAL DE INSTALACION Y USO
+  Normalizador de direcciones - Georef Argentina
+  Version 1.1 - WINDOWS y MAC
+================================================================================
+
+FUNCIONA EN WINDOWS Y EN MAC
+----------------------------
+La mayoria de usuarios tendra WINDOWS -> usar INICIAR.bat
+Si tiene Mac -> usar INICIAR.command
+
+
+1. QUE NECESITA
+----------------
+  - Windows 10/11  O  Mac
+  - Python 3 (instalar una vez)
+  - Internet
+  - Excel o similar para abrir el CSV
+
+
+2. INSTALAR PYTHON (solo si no lo tiene)
+----------------------------------------
+  https://www.python.org/downloads/
+
+  WINDOWS (MUY IMPORTANTE):
+    Al instalar, marcar la casilla:
+    [x] Add python.exe to PATH
+    Luego reiniciar la PC.
+
+  MAC:
+    Abrir Terminal, escribir:  python3 --version
+    Si no existe, instalar Python desde el mismo enlace.
+
+
+3. COMO ABRIR EL PROGRAMA
+---------------------------
+
+  --- WINDOWS (doble clic) ---
+  1. Descomprimir el ZIP
+  2. Entrar a carpeta georef-normalizador
+  3. Doble clic en:  INICIAR.bat
+  4. NO cerrar la ventana negra
+  5. Navegador: http://127.0.0.1:5000
+
+  Si Windows dice "protegio su PC":
+    Mas informacion -> Ejecutar de todas formas
+
+  --- MAC ---
+  1. Clic derecho en INICIAR.command -> Abrir
+  2. NO cerrar Terminal
+  3. Navegador: http://127.0.0.1:5000
+
+
+4. USO (igual Windows y Mac)
+----------------------------
+  1. Elegir archivo .txt
+  2. (Opcional) Provincia y Departamento
+  3. Normalizar direcciones
+  4. Descargar CSV
+  5. Abrir CSV con Excel
+  6. Cerrar la ventana negra
+
+
+5. ARCHIVO .txt - UNA DIRECCION POR LINEA
+-----------------------------------------
+  Av. Santa Fe 260
+  san martin 500
+
+  Con provincia|departamento:
+  Av. Santa Fe 260|cordoba|capital
+
+
+6. ENVIAR A OTROS
+-----------------
+  Comprimir carpeta en ZIP + este manual.
+  Windows usa INICIAR.bat / Mac usa INICIAR.command
+
+
+7. PROBLEMAS
+------------
+  Pagina en blanco     -> http://127.0.0.1:5000 con ventana negra abierta
+  Error Python Windows -> Reinstalar Python con "Add to PATH"
+  Sin resultados       -> Completar provincia y departamento en la web
+
+================================================================================

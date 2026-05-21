@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Normalizador de direcciones — Georef Argentina</title>
+  <style>
+    :root {
+      --bg: #0f1419; --card: #1a2332; --border: #2d3a4f; --text: #e7ecf3;
+      --muted: #8b9cb3; --accent: #3b82f6; --accent-hover: #2563eb;
+      --ok: #22c55e; --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; min-height: 100vh; line-height: 1.5; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-size: 1.75rem; margin: 0 0 0.5rem; }
+    .sub { color: var(--muted); font-size: 0.95rem; }
+    .sub a { color: var(--accent); }
+    .tabs { display: flex; gap: 0.5rem; margin: 1.5rem 0 1rem; flex-wrap: wrap; }
+    .tab {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; }
+    .grid { display: grid; gap: 1.25rem; }
+    @media (min-width: 800px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--muted); }
+    input[type="text"], textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); padding: 0.65rem 0.75rem; font-size: 0.95rem;
+    }
+    textarea { min-height: 120px; resize: vertical; font-family: inherit; }
+    input[type="file"] { width: 100%; padding: 0.75rem; background: var(--bg); border: 2px dashed var(--border); border-radius: 8px; color: var(--muted); }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem; }
+    button {
+      border: none; border-radius: 8px; padding: 0.7rem 1.25rem;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--border); color: var(--text); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+    .resultado-una {
+      display: none; margin-top: 1rem; padding: 1rem;
+      background: var(--bg); border-radius: 8px; border: 1px solid var(--border);
+    }
+    .resultado-una.visible { display: block; }
+    .resultado-una dl { display: grid; grid-template-columns: 140px 1fr; gap: 0.35rem 1rem; margin: 0; font-size: 0.9rem; }
+    .resultado-una dt { color: var(--muted); }
+    .resultado-una dd { margin: 0; }
+    .estado-ok { color: var(--ok); font-weight: 600; }
+    .estado-err { color: var(--err); }
+    .stats { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; font-size: 0.9rem; }
+    .progress { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; display: none; margin: 1rem 0; }
+    .progress.active { display: block; }
+    .progress-bar { height: 100%; background: var(--accent); width: 30%; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 50% { opacity: 0.6; } }
+    .table-wrap { overflow: auto; max-height: 400px; border: 1px solid var(--border); border-radius: 8px; display: none; }
+    .table-wrap.visible { display: block; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 0.5rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { position: sticky; top: 0; background: #243044; }
+    .alert { padding: 0.75rem; border-radius: 8px; margin-top: 1rem; display: none; background: rgba(239,68,68,0.15); border: 1px solid var(--err); color: #fecaca; }
+    .alert.visible { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Normalizador de direcciones</h1>
+      <p class="sub">API oficial <a href="https://datosgobar.github.io/georef-ar-api/addresses/" target="_blank" rel="noopener">Georef Argentina</a></p>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="tab active" data-tab="una">Una dirección</button>
+      <button type="button" class="tab" data-tab="lote">Varias / archivo .txt</button>
+    </div>
+
+    <!-- UNA DIRECCION -->
+    <section id="panel-una" class="panel active">
+      <div class="card">
+        <label for="dirUna">Dirección</label>
+        <input type="text" id="dirUna" placeholder="Av. Santa Fe 260, entre Santa Rosa y Colón">
+        <div class="grid grid-2" style="margin-top:0.75rem">
+          <div>
+            <label for="provUna">Provincia (opcional)</label>
+            <input type="text" id="provUna" placeholder="cordoba">
+          </div>
+          <div>
+            <label for="deptoUna">Departamento (opcional)</label>
+            <input type="text" id="deptoUna" placeholder="capital">
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="btnUna">Normalizar</button>
+        </div>
+        <div class="alert" id="alertUna"></div>
+        <div class="resultado-una" id="resultadoUna">
+          <dl id="dlUna"></dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOTE -->
+    <section id="panel-lote" class="panel">
+      <form id="form" class="grid">
+        <div class="card">
+          <label for="archivo">Archivo .txt</label>
+          <input type="file" id="archivo" name="archivo" accept=".txt,text/plain">
+          <p class="hint">Una dirección por línea. Opcional: <code>dirección|provincia|departamento</code></p>
+          <label for="texto" style="margin-top:1rem">O pegá direcciones</label>
+          <textarea id="texto" name="texto" placeholder="Av. Santa Fe 260&#10;san martin 500"></textarea>
+        </div>
+        <div class="card">
+          <label for="provincia">Provincia por defecto</label>
+          <input type="text" id="provincia" name="provincia" placeholder="cordoba">
+          <label for="departamento" style="margin-top:0.75rem">Departamento por defecto</label>
+          <input type="text" id="departamento" name="departamento" placeholder="capital">
+        </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="actions">
+            <button type="submit" class="btn-primary" id="btnProcesar">Normalizar todas</button>
+            <button type="button" class="btn-secondary" id="btnCsv" disabled>Descargar CSV</button>
+          </div>
+          <div class="progress" id="progress"><div class="progress-bar"></div></div>
+          <div class="stats" id="stats" style="display:none">
+            <span>Total: <strong id="statTotal">0</strong></span>
+            <span class="estado-ok">OK: <strong id="statOk">0</strong></span>
+            <span class="estado-err">Error: <strong id="statErr">0</strong></span>
+          </div>
+          <div class="alert" id="alert"></div>
+          <div class="table-wrap" id="tableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Original</th><th>Estado</th><th>Nomenclatura</th><th>Calle</th>
+                  <th>Altura</th><th>Localidad</th><th>Depto</th><th>Prov</th><th>Lat</th><th>Lon</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    let ultimosResultados = [];
+
+    document.querySelectorAll(".tab").forEach(t => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+        t.classList.add("active");
+        document.getElementById("panel-" + t.dataset.tab).classList.add("active");
+      });
+    });
+
+    const camposUna = [
+      ["estado", "Estado"], ["nomenclatura", "Nomenclatura"], ["calle", "Calle"],
+      ["altura", "Altura"], ["localidad", "Localidad"], ["departamento", "Departamento"],
+      ["provincia", "Provincia"], ["latitud", "Latitud"], ["longitud", "Longitud"]
+    ];
+
+    document.getElementById("btnUna").addEventListener("click", async () => {
+      const alertU = document.getElementById("alertUna");
+      const resBox = document.getElementById("resultadoUna");
+      const dl = document.getElementById("dlUna");
+      alertU.classList.remove("visible");
+      resBox.classList.remove("visible");
+
+      const direccion = document.getElementById("dirUna").value.trim();
+      if (!direccion) { alertU.textContent = "Escriba una dirección."; alertU.classList.add("visible"); return; }
+
+      document.getElementById("btnUna").disabled = true;
+      try {
+        const res = await fetch("/api/una", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            direccion,
+            provincia: document.getElementById("provUna").value.trim(),
+            departamento: document.getElementById("deptoUna").value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Error");
+        dl.innerHTML = camposUna.map(([k, label]) =>
+          `<dt>${label}</dt><dd class="${k === "estado" && data.estado === "ok" ? "estado-ok" : ""}">${data[k] ?? "—"}</dd>`
+        ).join("");
+        resBox.classList.add("visible");
+      } catch (e) {
+        alertU.textContent = e.message;
+        alertU.classList.add("visible");
+      } finally {
+        document.getElementById("btnUna").disabled = false;
+      }
+    });
+
+    const form = document.getElementById("form");
+    const btnCsv = document.getElementById("btnCsv");
+    const progress = document.getElementById("progress");
+    const alertEl = document.getElementById("alert");
+    const tbody = document.getElementById("tbody");
+
+    function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertEl.classList.remove("visible");
+      btnCsv.disabled = true;
+      progress.classList.add("active");
+      document.getElementById("btnProcesar").disabled = true;
+      const fd = new FormData(form);
+      if (!fd.get("archivo")?.name && !fd.get("texto")?.trim()) {
+        alertEl.textContent = "Subí un .txt o pegá direcciones.";
+        alertEl.classList.add("visible");
+        progress.classList.remove("active");
+        document.getElementById("btnProcesar").disabled = false;
+        return;
+      }
+      try {
+        const res = await fetch("/api/procesar", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Error");
+        ultimosResultados = data.filas;
+        document.getElementById("statTotal").textContent = data.total;
+        document.getElementById("statOk").textContent = data.ok;
+        document.getElementById("statErr").textContent = data.error;
+        document.getElementById("stats").style.display = "flex";
+        tbody.innerHTML = data.filas.map(f => `<tr>
+          <td>${esc(f.direccion_original?.slice(0,35))}</td>
+          <td class="${f.estado==="ok"?"estado-ok":"estado-err"}">${esc(f.estado)}</td>
+          <td>${esc(f.nomenclatura)}</td><td>${esc(f.calle)}</td><td>${esc(f.altura)}</td>
+          <td>${esc(f.localidad)}</td><td>${esc(f.departamento)}</td><td>${esc(f.provincia)}</td>
+          <td>${esc(f.latitud)}</td><td>${esc(f.longitud)}</td></tr>`).join("");
+        document.getElementById("tableWrap").classList.add("visible");
+        btnCsv.disabled = false;
+      } catch (err) {
+        alertEl.textContent = err.message;
+        alertEl.classList.add("visible");
+      } finally {
+        progress.classList.remove("active");
+        document.getElementById("btnProcesar").disabled = false;
+      }
+    });
+
+    btnCsv.addEventListener("click", async () => {
+      const res = await fetch("/api/descargar-csv", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filas: ultimosResultados })
+      });
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "direcciones_normalizadas.csv";
+      a.click();
+    });
+  </script>
+</body>
+</html>

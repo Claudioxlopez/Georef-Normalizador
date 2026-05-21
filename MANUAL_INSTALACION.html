@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Manual de instalación - Normalizador de direcciones</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1.5rem; color: #222; line-height: 1.55; }
+    h1 { font-size: 1.6rem; border-bottom: 2px solid #2563eb; padding-bottom: 0.4rem; }
+    h2 { font-size: 1.15rem; margin-top: 1.75rem; color: #1e40af; }
+    h3 { font-size: 1rem; margin-top: 1rem; }
+    .meta { color: #555; font-size: 0.9rem; margin-bottom: 2rem; }
+    code, kbd { background: #f1f5f9; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.9em; }
+    pre { background: #f8fafc; border: 1px solid #e2e8f0; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.88rem; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.92rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 0.5rem 0.65rem; text-align: left; vertical-align: top; }
+    th { background: #eff6ff; }
+    .paso { background: #f0fdf4; border-left: 4px solid #22c55e; padding: 0.75rem 1rem; margin: 0.75rem 0; }
+    .aviso { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 0.75rem 1rem; margin: 0.75rem 0; }
+    .win { background: #eff6ff; border-left: 4px solid #2563eb; padding: 0.75rem 1rem; margin: 0.75rem 0; }
+    .mac { background: #f5f3ff; border-left: 4px solid #7c3aed; padding: 0.75rem 1rem; margin: 0.75rem 0; }
+    ul { padding-left: 1.25rem; }
+    @media print { body { margin: 1cm; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+
+  <p class="no-print" style="background:#eff6ff;padding:0.75rem;border-radius:8px;font-size:0.9rem;">
+    <strong>Guardar como PDF:</strong> Archivo → Imprimir → Guardar como PDF.
+  </p>
+
+  <h1>Manual de instalación y uso</h1>
+  <p class="meta"><strong>Normalizador de direcciones — Georef Argentina</strong><br>
+  Versión 1.1 · Funciona en <strong>Windows</strong> y <strong>Mac</strong> · Requiere internet</p>
+
+  <h2>1. ¿Qué es este programa?</h2>
+  <p>Herramienta para normalizar direcciones argentinas con la API oficial <a href="https://datosgobar.github.io/georef-ar-api/addresses/">Georef</a>.</p>
+  <p>Sube un archivo <code>.txt</code> (una dirección por línea) y descarga un <strong>CSV</strong> para Excel con: calle, altura, localidad, departamento, provincia, latitud y longitud.</p>
+
+  <h2>2. Requisitos (Windows y Mac)</h2>
+  <ul>
+    <li><strong>Python 3</strong> instalado (una sola vez por computadora)</li>
+    <li><strong>Internet</strong></li>
+    <li>Navegador: Chrome, Edge, Firefox o Safari</li>
+  </ul>
+
+  <h2>3. Archivos en la carpeta</h2>
+  <table>
+    <tr><th>Archivo</th><th>Windows</th><th>Mac</th></tr>
+    <tr><td><strong>INICIAR.bat</strong></td><td>Doble clic para abrir</td><td>No usar</td></tr>
+    <tr><td><strong>INICIAR.command</strong></td><td>No usar</td><td>Doble clic (o clic derecho → Abrir)</td></tr>
+    <tr><td><strong>ejemplo_direcciones.txt</strong></td><td colspan="2">Archivo de prueba</td></tr>
+    <tr><td>Otros archivos</td><td colspan="2">No es necesario abrirlos</td></tr>
+  </table>
+
+  <h2>4. Instalar Python (primera vez, si no lo tiene)</h2>
+  <ol>
+    <li>Entrar a <strong>https://www.python.org/downloads/</strong></li>
+    <li>Descargar e instalar Python 3.</li>
+  </ol>
+
+  <div class="win">
+    <strong>WINDOWS — importante:</strong> al instalar, marcar la casilla<br>
+    <strong>“Add python.exe to PATH”</strong> (abajo en el instalador).<br>
+    Luego reiniciar la PC.
+  </div>
+
+  <div class="mac">
+    <strong>MAC:</strong> en Terminal escribir <code>python3 --version</code>.<br>
+    Si no existe Python, instalarlo desde el mismo enlace y reiniciar.
+  </div>
+
+  <h2>5. Cómo abrir el programa</h2>
+
+  <h3>En Windows (la mayoría de usuarios)</h3>
+  <ol>
+    <li>Descomprimir el ZIP recibido.</li>
+    <li>Entrar a la carpeta <strong>georef-normalizador</strong>.</li>
+    <li><strong>Doble clic</strong> en <code>INICIAR.bat</code>.</li>
+    <li>Se abre una ventana negra (símbolo del sistema). <strong>No cerrarla.</strong></li>
+    <li>La primera vez puede tardar 1–2 minutos (instala automáticamente).</li>
+    <li>Abrir el navegador en: <code>http://127.0.0.1:5000</code> (a veces se abre solo).</li>
+  </ol>
+
+  <div class="aviso">
+    Si Windows muestra “Windows protegió su PC”, clic en <strong>Más información</strong> → <strong>Ejecutar de todas formas</strong>.
+  </div>
+
+  <h3>En Mac</h3>
+  <ol>
+    <li>Descomprimir el ZIP.</li>
+    <li><strong>Clic derecho</strong> en <code>INICIAR.command</code> → <strong>Abrir</strong> (la primera vez).</li>
+    <li>No cerrar la ventana de Terminal.</li>
+    <li>Navegador: <code>http://127.0.0.1:5000</code></li>
+  </ol>
+
+  <h2>6. Uso en la página web (igual en Windows y Mac)</h2>
+  <div class="paso"><strong>1.</strong> Clic en <strong>Elegir archivo</strong> → seleccionar el <code>.txt</code></div>
+  <div class="paso"><strong>2.</strong> Opcional: completar <strong>Provincia</strong> y <strong>Departamento</strong> por defecto</div>
+  <div class="paso"><strong>3.</strong> Clic en <strong>Normalizar direcciones</strong></div>
+  <div class="paso"><strong>4.</strong> Clic en <strong>Descargar CSV</strong> → abrir con Excel</div>
+  <div class="paso"><strong>5.</strong> Cerrar la ventana negra (Terminal o Símbolo del sistema)</div>
+
+  <p><strong>URL correcta:</strong> <code>http://127.0.0.1:5000</code> (cuatro números separados por puntos; el último es <strong>1</strong>).</p>
+
+  <h2>7. Formato del archivo .txt</h2>
+  <pre>Av. Santa Fe 260, Cordoba
+san martin 500
+
+# Con provincia y departamento (opcional):
+Av. Santa Fe 260|cordoba|capital</pre>
+
+  <h2>8. Enviar el programa a otras personas</h2>
+  <ol>
+    <li>Comprimir la carpeta <strong>georef-normalizador</strong> en ZIP.</li>
+    <li>Enviar el ZIP + este manual (PDF o TXT).</li>
+    <li>Cada persona lo ejecuta en <strong>su PC</strong> (Windows o Mac).</li>
+  </ol>
+
+  <h2>9. Problemas frecuentes</h2>
+  <table>
+    <tr><th>Problema</th><th>Solución</th></tr>
+    <tr><td>No se abre / error Python</td><td>Instalar Python; en Windows marcar “Add to PATH”</td></tr>
+    <tr><td>Página en blanco</td><td>Con la ventana negra abierta → <code>http://127.0.0.1:5000</code></td></tr>
+    <tr><td>Windows bloquea INICIAR.bat</td><td>Más información → Ejecutar de todas formas</td></tr>
+    <tr><td>Mac: error ^M o bad interpreter</td><td>Clic derecho → Abrir, o pedir ZIP de nuevo</td></tr>
+    <tr><td>Muchas filas sin resultado</td><td>Indicar provincia y departamento en la web</td></tr>
+  </table>
+
+  <h2>10. Resumen</h2>
+  <table>
+    <tr><th></th><th>Windows</th><th>Mac</th></tr>
+    <tr><td>Abrir con</td><td><code>INICIAR.bat</code></td><td><code>INICIAR.command</code></td></tr>
+    <tr><td>Navegador</td><td colspan="2"><code>http://127.0.0.1:5000</code></td></tr>
+    <tr><td>Resultado</td><td colspan="2">CSV en Excel</td></tr>
+  </table>
+
+</body>
+</html>
