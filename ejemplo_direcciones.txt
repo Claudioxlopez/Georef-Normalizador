@@ -1,6 +1,8 @@
-# Una direccion por linea. Lineas con # se ignoran.
-# Formato opcional: direccion|provincia|departamento
+# Una direccion por linea, campos separados por coma.
+# Formato: direccion, localidad, partido, provincia, codigo_postal
+# (localidad, partido, provincia y CP son opcionales)
 
-Av. Santa Fe nro 260 2ndo C, entre Santa Rosa y Colón|cordoba|capital
-santa fe 3100
-corientes 4010|santa fe|General López
+Arias 3115, Saavedra, CABA, CABA, 1429
+Av. Rivadavia 5000, Ramos Mejia, La Matanza, Buenos Aires, 1704
+San Martin 500, Moron, Moron, Buenos Aires, 1708
+Av. Corrientes 1234, , CABA, CABA, 1043

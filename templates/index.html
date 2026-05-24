@@ -28,7 +28,7 @@
     .grid { display: grid; gap: 1.25rem; }
     @media (min-width: 800px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
     label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--muted); }
-    input[type="text"], textarea {
+    input[type="text"], textarea, select {
       width: 100%; background: var(--bg); border: 1px solid var(--border);
       border-radius: 8px; color: var(--text); padding: 0.65rem 0.75rem; font-size: 0.95rem;
     }
@@ -66,13 +66,18 @@
     th { position: sticky; top: 0; background: #243044; }
     .alert { padding: 0.75rem; border-radius: 8px; margin-top: 1rem; display: none; background: rgba(239,68,68,0.15); border: 1px solid var(--err); color: #fecaca; }
     .alert.visible { display: block; }
+    .alert-info { background: rgba(251,191,36,0.12); border-color: #fbbf24; color: #fde68a; }
+    .correccion-panel { display: none; margin-top: 1rem; padding: 1rem; background: var(--bg); border: 1px solid var(--accent); border-radius: 8px; }
+    .correccion-panel.visible { display: block; }
+    .correccion-panel h3 { margin: 0 0 0.75rem; font-size: 1rem; }
+    .correccion-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <h1>Normalizador de direcciones</h1>
-      <p class="sub">API oficial <a href="https://datosgobar.github.io/georef-ar-api/addresses/" target="_blank" rel="noopener">Georef Argentina</a></p>
+      <p class="sub">Solo AMBA (CABA y Gran Buenos Aires) · API oficial <a href="https://datosgobar.github.io/georef-ar-api/addresses/" target="_blank" rel="noopener">Georef Argentina</a></p>
     </header>
 
     <div class="tabs">
@@ -84,16 +89,20 @@
     <section id="panel-una" class="panel active">
       <div class="card">
         <label for="dirUna">Dirección</label>
-        <input type="text" id="dirUna" placeholder="Av. Santa Fe 260, entre Santa Rosa y Colón">
-        <div class="grid grid-2" style="margin-top:0.75rem">
-          <div>
-            <label for="provUna">Provincia (opcional)</label>
-            <input type="text" id="provUna" placeholder="cordoba">
-          </div>
-          <div>
-            <label for="deptoUna">Departamento (opcional)</label>
-            <input type="text" id="deptoUna" placeholder="capital">
-          </div>
+        <input type="text" id="dirUna" placeholder="Av. Corrientes 1234">
+        <div style="margin-top:0.75rem">
+          <label for="partidoUna">Partido / CABA (opcional si hay CP)</label>
+          <select id="partidoUna">
+            <option value="">— Seleccionar partido —</option>
+            {% for p in partidos %}
+            <option value="{{ p.slug }}">{{ p.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="margin-top:0.75rem">
+          <label for="cpUna">Código postal (opcional)</label>
+          <input type="text" id="cpUna" inputmode="numeric" maxlength="4" placeholder="1043">
+          <p class="hint">Partido o CP: al menos uno. Con CP se infiere provincia y partido desde CPostales.csv.</p>
         </div>
         <div class="actions">
           <button type="button" class="btn-primary" id="btnUna">Normalizar</button>
@@ -111,20 +120,66 @@
         <div class="card">
           <label for="archivo">Archivo .txt</label>
           <input type="file" id="archivo" name="archivo" accept=".txt,text/plain">
-          <p class="hint">Una dirección por línea. Opcional: <code>dirección|provincia|departamento</code></p>
+          <p class="hint">Una dirección por línea, campos separados por <strong>coma</strong>:<br>
+            <code>dirección, localidad, partido, provincia, cp</code><br>
+            Ej: <code>Arias 3115, Saavedra, CABA, CABA, 1429</code> (calle y altura, localidad, partido, provincia, CP)</p>
           <label for="texto" style="margin-top:1rem">O pegá direcciones</label>
-          <textarea id="texto" name="texto" placeholder="Av. Santa Fe 260&#10;san martin 500"></textarea>
+          <textarea id="texto" name="texto" placeholder="Arias 3115, Saavedra, CABA, CABA, 1429&#10;Av. Rivadavia 5000, Ramos Mejía, La Matanza, Buenos Aires, 1704"></textarea>
         </div>
         <div class="card">
-          <label for="provincia">Provincia por defecto</label>
-          <input type="text" id="provincia" name="provincia" placeholder="cordoba">
-          <label for="departamento" style="margin-top:0.75rem">Departamento por defecto</label>
-          <input type="text" id="departamento" name="departamento" placeholder="capital">
+          <label for="partido">Partido por defecto (AMBA)</label>
+          <select id="partido" name="partido">
+            <option value="">— Seleccionar partido —</option>
+            {% for p in partidos %}
+            <option value="{{ p.slug }}">{{ p.label }}</option>
+            {% endfor %}
+          </select>
+          <label for="codigo_postal" style="margin-top:0.75rem">Código postal por defecto</label>
+          <input type="text" id="codigo_postal" name="codigo_postal" inputmode="numeric" maxlength="4" placeholder="1704">
+          <p class="hint">Partido o CP por defecto para líneas sin datos. El CP ayuda a inferir partido y provincia.</p>
         </div>
         <div class="card" style="grid-column:1/-1">
           <div class="actions">
             <button type="submit" class="btn-primary" id="btnProcesar">Normalizar todas</button>
-            <button type="button" class="btn-secondary" id="btnCsv" disabled>Descargar CSV</button>
+            <button type="button" class="btn-secondary" id="btnCsv" disabled>Descargar .txt</button>
+          </div>
+          <p class="hint">Salida: mismo formato que entrada + latitud y longitud:<br>
+            <code>dirección, localidad, partido, provincia, cp, latitud, longitud</code></p>
+          <div id="correccionPanel" class="correccion-panel">
+            <h3 id="corrTitulo">Corregir dirección con error</h3>
+            <p class="correccion-meta" id="corrMeta"></p>
+            <p class="correccion-meta estado-err" id="corrError"></p>
+            <div class="grid grid-2">
+              <div>
+                <label for="corrDireccion">Dirección (calle y altura)</label>
+                <input type="text" id="corrDireccion">
+              </div>
+              <div>
+                <label for="corrLocalidad">Localidad</label>
+                <input type="text" id="corrLocalidad">
+              </div>
+              <div>
+                <label for="corrPartido">Partido / CABA</label>
+                <select id="corrPartido">
+                  <option value="">— Seleccionar partido —</option>
+                  {% for p in partidos %}
+                  <option value="{{ p.slug }}">{{ p.label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div>
+                <label for="corrProvincia">Provincia</label>
+                <input type="text" id="corrProvincia" placeholder="CABA o Buenos Aires">
+              </div>
+              <div>
+                <label for="corrCp">Código postal</label>
+                <input type="text" id="corrCp" inputmode="numeric" maxlength="4">
+              </div>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn-primary" id="btnCorrReintentar">Reintentar</button>
+              <button type="button" class="btn-secondary" id="btnCorrOmitir">Dejar con error</button>
+            </div>
           </div>
           <div class="progress" id="progress"><div class="progress-bar"></div></div>
           <div class="stats" id="stats" style="display:none">
@@ -177,6 +232,14 @@
       const direccion = document.getElementById("dirUna").value.trim();
       if (!direccion) { alertU.textContent = "Escriba una dirección."; alertU.classList.add("visible"); return; }
 
+      const partido = document.getElementById("partidoUna").value;
+      const codigo_postal = document.getElementById("cpUna").value.trim();
+      if (!partido && !codigo_postal) {
+        alertU.textContent = "Seleccioná un partido o ingresá un código postal.";
+        alertU.classList.add("visible");
+        return;
+      }
+
       document.getElementById("btnUna").disabled = true;
       try {
         const res = await fetch("/api/una", {
@@ -184,8 +247,8 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             direccion,
-            provincia: document.getElementById("provUna").value.trim(),
-            departamento: document.getElementById("deptoUna").value.trim()
+            partido,
+            codigo_postal
           })
         });
         const data = await res.json();
@@ -207,12 +270,139 @@
     const progress = document.getElementById("progress");
     const alertEl = document.getElementById("alert");
     const tbody = document.getElementById("tbody");
+    const correccionPanel = document.getElementById("correccionPanel");
+
+    let filasEntrada = [];
+    let partidoDefaultLote = "";
+    let cpDefaultLote = "";
 
     function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
+
+    function actualizarVista() {
+      const ok = ultimosResultados.filter(f => f.estado === "ok").length;
+      const total = ultimosResultados.length;
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statOk").textContent = ok;
+      document.getElementById("statErr").textContent = total - ok;
+      document.getElementById("stats").style.display = "flex";
+      tbody.innerHTML = ultimosResultados.map(f => `<tr>
+        <td>${esc(f.direccion_original?.slice(0, 40))}</td>
+        <td class="${f.estado==="ok"?"estado-ok":"estado-err"}">${esc(f.estado)}</td>
+        <td>${esc(f.nomenclatura)}</td><td>${esc(f.calle)}</td><td>${esc(f.altura)}</td>
+        <td>${esc(f.localidad)}</td><td>${esc(f.departamento)}</td><td>${esc(f.provincia)}</td>
+        <td>${esc(f.latitud)}</td><td>${esc(f.longitud)}</td></tr>`).join("");
+      document.getElementById("tableWrap").classList.add("visible");
+      btnCsv.disabled = ultimosResultados.length === 0;
+    }
+
+    function slugPartidoDesdeNombre(nombre) {
+      if (!nombre) return "";
+      const n = nombre.trim().toLowerCase();
+      if (n === "caba") return "caba";
+      const sel = document.getElementById("corrPartido");
+      for (const opt of sel.options) {
+        if (opt.textContent.toLowerCase() === n) return opt.value;
+      }
+      return nombre;
+    }
+
+    function pedirCorreccion(indice, paso, total) {
+      return new Promise(resolve => {
+        const entrada = filasEntrada[indice] || {};
+        const fallo = ultimosResultados[indice] || {};
+
+        document.getElementById("corrTitulo").textContent =
+          `Corregir dirección (${paso} de ${total})`;
+        document.getElementById("corrMeta").textContent =
+          `Línea original: ${entrada.linea_texto || entrada.direccion || "—"}`;
+        document.getElementById("corrError").textContent =
+          `Error: ${fallo.estado || "sin_resultado"}`;
+
+        document.getElementById("corrDireccion").value = entrada.direccion || "";
+        document.getElementById("corrLocalidad").value = entrada.localidad || "";
+        document.getElementById("corrPartido").value = slugPartidoDesdeNombre(entrada.partido);
+        document.getElementById("corrProvincia").value = entrada.provincia || "";
+        document.getElementById("corrCp").value = entrada.codigo_postal || "";
+
+        correccionPanel.classList.add("visible");
+        correccionPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        const limpiar = () => {
+          document.getElementById("btnCorrReintentar").onclick = null;
+          document.getElementById("btnCorrOmitir").onclick = null;
+        };
+
+        document.getElementById("btnCorrOmitir").onclick = () => {
+          limpiar();
+          correccionPanel.classList.remove("visible");
+          resolve();
+        };
+
+        document.getElementById("btnCorrReintentar").onclick = async () => {
+          const fila = {
+            linea: entrada.linea,
+            linea_texto: [
+              document.getElementById("corrDireccion").value.trim(),
+              document.getElementById("corrLocalidad").value.trim(),
+              document.getElementById("corrPartido").selectedOptions[0]?.textContent || document.getElementById("corrPartido").value,
+              document.getElementById("corrProvincia").value.trim(),
+              document.getElementById("corrCp").value.trim()
+            ].filter((v, i, arr) => v || (i < arr.length - 1)).join(", "),
+            direccion: document.getElementById("corrDireccion").value.trim(),
+            localidad: document.getElementById("corrLocalidad").value.trim(),
+            partido: document.getElementById("corrPartido").value,
+            provincia: document.getElementById("corrProvincia").value.trim(),
+            codigo_postal: document.getElementById("corrCp").value.trim(),
+          };
+
+          if (!fila.direccion) {
+            alert("Ingresá la dirección.");
+            return;
+          }
+
+          document.getElementById("btnCorrReintentar").disabled = true;
+          try {
+            const res = await fetch("/api/reintentar", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                fila,
+                partido_default: partidoDefaultLote,
+                cp_default: cpDefaultLote,
+              }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Error al reintentar");
+            ultimosResultados[indice] = data;
+            filasEntrada[indice] = fila;
+          } catch (err) {
+            alert(err.message);
+            document.getElementById("btnCorrReintentar").disabled = false;
+            return;
+          }
+          document.getElementById("btnCorrReintentar").disabled = false;
+          limpiar();
+          correccionPanel.classList.remove("visible");
+          resolve();
+        };
+      });
+    }
+
+    async function corregirErrores() {
+      const indices = ultimosResultados
+        .map((f, i) => (f.estado !== "ok" ? i : -1))
+        .filter(i => i >= 0);
+
+      for (let paso = 0; paso < indices.length; paso++) {
+        await pedirCorreccion(indices[paso], paso + 1, indices.length);
+      }
+    }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       alertEl.classList.remove("visible");
+      alertEl.classList.remove("alert-info");
+      correccionPanel.classList.remove("visible");
       btnCsv.disabled = true;
       progress.classList.add("active");
       document.getElementById("btnProcesar").disabled = true;
@@ -228,19 +418,26 @@
         const res = await fetch("/api/procesar", { method: "POST", body: fd });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Error");
+
         ultimosResultados = data.filas;
-        document.getElementById("statTotal").textContent = data.total;
-        document.getElementById("statOk").textContent = data.ok;
-        document.getElementById("statErr").textContent = data.error;
-        document.getElementById("stats").style.display = "flex";
-        tbody.innerHTML = data.filas.map(f => `<tr>
-          <td>${esc(f.direccion_original?.slice(0,35))}</td>
-          <td class="${f.estado==="ok"?"estado-ok":"estado-err"}">${esc(f.estado)}</td>
-          <td>${esc(f.nomenclatura)}</td><td>${esc(f.calle)}</td><td>${esc(f.altura)}</td>
-          <td>${esc(f.localidad)}</td><td>${esc(f.departamento)}</td><td>${esc(f.provincia)}</td>
-          <td>${esc(f.latitud)}</td><td>${esc(f.longitud)}</td></tr>`).join("");
-        document.getElementById("tableWrap").classList.add("visible");
-        btnCsv.disabled = false;
+        filasEntrada = data.filas_entrada || [];
+        partidoDefaultLote = fd.get("partido") || "";
+        cpDefaultLote = fd.get("codigo_postal") || "";
+
+        if (data.demasiados_errores) {
+          alertEl.textContent =
+            `Se encontraron ${data.cantidad_errores} errores (5 o más). No se ofrece corrección individual. Podés descargar el archivo con los resultados obtenidos.`;
+          alertEl.classList.add("visible", "alert-info");
+        } else if (data.requiere_correccion) {
+          alertEl.textContent =
+            `Hay ${data.cantidad_errores} dirección(es) con error. Corregilas una por una para mejorar el archivo de salida.`;
+          alertEl.classList.add("visible", "alert-info");
+          await corregirErrores();
+          alertEl.textContent = "Corrección finalizada. Revisá los resultados y descargá el .txt.";
+          alertEl.classList.add("visible", "alert-info");
+        }
+
+        actualizarVista();
       } catch (err) {
         alertEl.textContent = err.message;
         alertEl.classList.add("visible");
@@ -251,15 +448,20 @@
     });
 
     btnCsv.addEventListener("click", async () => {
-      const res = await fetch("/api/descargar-csv", {
+      const res = await fetch("/api/descargar-txt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ filas: ultimosResultados })
       });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "No se pudo descargar el archivo.");
+        return;
+      }
       const blob = await res.blob();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "direcciones_normalizadas.csv";
+      a.download = "direcciones_normalizadas.txt";
       a.click();
     });
   </script>
